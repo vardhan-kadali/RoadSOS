@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../features/auth/auth_service.dart';
+import '../core/utils/constants.dart';
 
 class EmergencyService {
-  static const String baseUrl = 'http://localhost:5000';
+  static final String baseUrl = AppConstants.baseUrl;
 
   // Trigger emergency on backend
   static Future<bool> triggerEmergency({

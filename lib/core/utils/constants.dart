@@ -1,6 +1,18 @@
 import 'package:flutter/material.dart';
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class AppConstants {
+  // BACKEND BASE URL
+  static String get baseUrl {
+    if (kIsWeb) {
+      return 'http://localhost:5000';
+    } else if (Platform.isAndroid) {
+      return 'http://10.0.2.2:5000'; // Redirects to host computer from Android emulator
+    } else {
+      return 'http://localhost:5000'; // iOS Simulator or Web fallback
+    }
+  }
 
   // APP INFO
   static const String appName = "RoadSoS AI";

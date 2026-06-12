@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import '../features/auth/auth_service.dart';
+import '../core/utils/constants.dart';
 
 class LocationService {
-  static const String baseUrl = 'http://localhost:5000';
+  static final String baseUrl = AppConstants.baseUrl;
 
   static Future<Position> getCurrentLocation() async {
 

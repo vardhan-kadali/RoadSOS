@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/utils/constants.dart';
 
 class AuthService {
-  static const String baseUrl = 'http://localhost:5000';
+  static final String baseUrl = AppConstants.baseUrl;
 
   // LOGIN
   Future<bool> login({
