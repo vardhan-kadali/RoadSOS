@@ -1,6 +1,11 @@
+import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+import '../features/auth/auth_service.dart';
 
 class LocationService {
+  static const String baseUrl = 'http://localhost:5000';
+
   static Future<Position> getCurrentLocation() async {
 
     LocationPermission permission =
@@ -14,5 +19,26 @@ class LocationService {
     return await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
     );
+  }
+
+  // Send current location to backend
+  static Future<bool> sendLocation(Position pos) async {
+    final token = await AuthService.getToken();
+    if (token == null) return false;
+
+    final response = await http.post(
+      Uri.parse('$baseUrl/location/update'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'latitude': pos.latitude,
+        'longitude': pos.longitude,
+        'timestamp': DateTime.now().toIso8601String(),
+      }),
+    );
+
+    return response.statusCode == 201 || response.statusCode == 200;
   }
 }

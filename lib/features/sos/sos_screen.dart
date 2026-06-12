@@ -5,6 +5,8 @@ import '../../core/widgets/emergency_banner.dart';
 import '../../core/widgets/glowing_button.dart';
 
 import 'emergency_tracking.dart';
+import '../../services/emergency_service.dart';
+import '../../services/location_service.dart';
 
 class SOSScreen extends StatefulWidget {
   const SOSScreen({super.key});
@@ -19,24 +21,38 @@ class _SOSScreenState extends State<SOSScreen> {
   bool sosActivated = false;
 
   void activateSOS() {
-
     setState(() {
       sosActivated = true;
     });
 
-    Future.delayed(
-      const Duration(seconds: 2),
-      () {
+    // Try to send emergency to backend, include last known location when possible
+    () async {
+      try {
+        final pos = await LocationService.getCurrentLocation();
 
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-                const EmergencyTrackingScreen(),
-          ),
+        await EmergencyService.triggerEmergency(
+          riskScore: 10,
+          lastKnownLocation: {
+            'latitude': pos.latitude,
+            'longitude': pos.longitude,
+          },
         );
-      },
-    );
+      } catch (e) {
+        // ignore errors; still navigate to tracking screen
+      }
+
+      Future.delayed(
+        const Duration(seconds: 2),
+        () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const EmergencyTrackingScreen(),
+            ),
+          );
+        },
+      );
+    }();
   }
 
   @override

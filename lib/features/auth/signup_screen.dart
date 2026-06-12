@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/glowing_button.dart';
 import '../../core/utils/helpers.dart';
 import '../dashboard/home_dashboard.dart';
+import 'auth_service.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -23,6 +24,10 @@ class _SignupScreenState
 
   final TextEditingController passwordController =
       TextEditingController();
+
+  final AuthService authService = AuthService();
+
+  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -89,32 +94,55 @@ class _SignupScreenState
 
                 const SizedBox(height: 40),
 
-                GlowingButton(
-                  text: "Sign Up",
+                isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(),
+                      )
+                    : GlowingButton(
+                        text: "Sign Up",
 
-                  onTap: () {
+                        onTap: () async {
+                          if (nameController.text.isEmpty ||
+                              emailController.text.isEmpty ||
+                              passwordController.text.isEmpty) {
 
-                    if (nameController.text.isEmpty ||
-                        emailController.text.isEmpty ||
-                        passwordController.text.isEmpty) {
+                            Helpers.showSnackBar(
+                              context,
+                              "Please fill all fields",
+                            );
 
-                      Helpers.showSnackBar(
-                        context,
-                        "Please fill all fields",
-                      );
+                            return;
+                          }
 
-                      return;
-                    }
+                          setState(() {
+                            isLoading = true;
+                          });
 
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            const HomeDashboard(),
+                          final success = await authService.signup(
+                            name: nameController.text,
+                            email: emailController.text,
+                            password: passwordController.text,
+                          );
+
+                          setState(() {
+                            isLoading = false;
+                          });
+
+                          if (success) {
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const HomeDashboard(),
+                              ),
+                            );
+                          } else {
+                            Helpers.showSnackBar(
+                              context,
+                              "Signup failed",
+                            );
+                          }
+                        },
                       ),
-                    );
-                  },
-                ),
 
                 const SizedBox(height: 24),
 
