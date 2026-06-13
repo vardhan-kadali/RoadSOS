@@ -150,8 +150,3 @@ The low-network fallback was something I specifically thought about because a lo
 
 ---
 
-## Built by
-
-Vardhan Kadali
-1st year BTech CSE, SRM AP University, Amaravati
-github.com/vardhan-kadali
