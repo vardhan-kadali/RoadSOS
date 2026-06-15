@@ -11,7 +11,7 @@ class GlassCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.card.withOpacity(0.65),
+        color: AppColors.card.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: Colors.white12,

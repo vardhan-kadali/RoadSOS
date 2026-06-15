@@ -124,11 +124,14 @@ class _SignupScreenState
                             password: passwordController.text,
                           );
 
+                          if (!mounted) return;
+
                           setState(() {
                             isLoading = false;
                           });
 
                           if (success) {
+                            if (!context.mounted) return;
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
@@ -136,6 +139,7 @@ class _SignupScreenState
                               ),
                             );
                           } else {
+                            if (!context.mounted) return;
                             Helpers.showSnackBar(
                               context,
                               "Signup failed",

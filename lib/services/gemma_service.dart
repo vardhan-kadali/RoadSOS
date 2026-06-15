@@ -1,5 +1,4 @@
 import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:flutter_gemma/core/message.dart';
 import 'package:flutter/foundation.dart';
 import '../core/utils/constants.dart';
 

@@ -21,7 +21,7 @@ class AIStatusChip extends StatelessWidget {
         vertical: 14,
       ),
       decoration: BoxDecoration(
-        color: AppColors.card.withOpacity(.85),
+        color: AppColors.card.withValues(alpha: .85),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: Colors.white10,
@@ -40,8 +40,8 @@ class AIStatusChip extends StatelessWidget {
               boxShadow: [
                 BoxShadow(
                   color: isActive
-                      ? AppColors.green.withOpacity(.7)
-                      : Colors.orange.withOpacity(.7),
+                      ? AppColors.green.withValues(alpha: .7)
+                      : Colors.orange.withValues(alpha: .7),
                   blurRadius: 10,
                   spreadRadius: 2,
                 )

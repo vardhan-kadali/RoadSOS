@@ -30,8 +30,8 @@ class AiExplanationCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: severityColor.withOpacity(0.1),
-        border: Border.all(color: severityColor.withOpacity(0.5)),
+        color: severityColor.withValues(alpha: 0.1),
+        border: Border.all(color: severityColor.withValues(alpha: 0.5)),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -91,7 +91,7 @@ class AiExplanationCard extends StatelessWidget {
                 ),
               ],
             ),
-          )).toList(),
+          )),
         ],
       ),
     );

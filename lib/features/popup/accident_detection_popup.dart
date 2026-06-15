@@ -51,7 +51,7 @@ class AccidentDetectionPopup
                 shape: BoxShape.circle,
 
                 color:
-                    AppColors.red.withOpacity(.2),
+                    AppColors.red.withValues(alpha: .2),
               ),
 
               child: const Icon(

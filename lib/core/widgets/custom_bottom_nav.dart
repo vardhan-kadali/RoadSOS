@@ -17,14 +17,14 @@ class CustomBottomNav extends StatelessWidget {
       height: 78,
       margin: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card.withOpacity(.95),
+        color: AppColors.card.withValues(alpha: .95),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(
           color: Colors.white10,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(.4),
+            color: Colors.black.withValues(alpha: .4),
             blurRadius: 20,
           ),
         ],
@@ -77,7 +77,7 @@ class CustomBottomNav extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.red.withOpacity(.15)
+              ? AppColors.red.withValues(alpha: .15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(18),
         ),

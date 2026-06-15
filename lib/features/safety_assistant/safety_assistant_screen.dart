@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:avatar_glow/avatar_glow.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/glass_card.dart';
 import '../../services/safety_assistant_service.dart';
 import '../../services/risk_engine.dart';
 
@@ -18,7 +17,7 @@ class SafetyAssistantScreen extends StatefulWidget {
 class _SafetyAssistantScreenState extends State<SafetyAssistantScreen> {
   final _service = SafetyAssistantService();
   bool _isListening = false;
-  List<AssistantMessage> _messages = [];
+  final List<AssistantMessage> _messages = [];
 
   @override
   void initState() {
@@ -74,7 +73,7 @@ class _SafetyAssistantScreenState extends State<SafetyAssistantScreen> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              color: Colors.red.withOpacity(0.2),
+              color: Colors.red.withValues(alpha: 0.2),
               width: double.infinity,
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -99,7 +98,7 @@ class _SafetyAssistantScreenState extends State<SafetyAssistantScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: msg.isAI ? Colors.grey[800] : AppColors.red.withOpacity(0.8),
+                        color: msg.isAI ? Colors.grey[800] : AppColors.red.withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),

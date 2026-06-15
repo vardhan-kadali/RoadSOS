@@ -30,6 +30,7 @@ class _EmergencyTrackingScreenState
     Future.delayed(
       const Duration(seconds: 5),
       () {
+        if (!mounted) return;
 
         Navigator.push(
           context,
@@ -124,7 +125,7 @@ class _EmergencyTrackingScreenState
 
               decoration: BoxDecoration(
                 color: AppColors.red
-                    .withOpacity(.15),
+                    .withValues(alpha: .15),
 
                 borderRadius:
                     BorderRadius.circular(22),
@@ -176,7 +177,7 @@ class _EmergencyTrackingScreenState
 
       leading: CircleAvatar(
         backgroundColor:
-            AppColors.red.withOpacity(.15),
+            AppColors.red.withValues(alpha: .15),
 
         child: Icon(
           icon,

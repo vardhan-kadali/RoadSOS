@@ -99,7 +99,7 @@ class SensorService {
     // 1. Impact check
     if (currentMag > AppConstants.impactThreshold || _peakImpact > AppConstants.impactThreshold) {
       if (currentMag > _peakImpact) _peakImpact = currentMag;
-      if (_timeOfImpact == null) _timeOfImpact = DateTime.now();
+      _timeOfImpact ??= DateTime.now();
       triggers++;
     }
 
@@ -146,9 +146,10 @@ class SensorService {
 
   SensorSnapshot getSnapshot() {
     double speedDrop = _maxSpeedBeforeImpact - (_speeds.isNotEmpty ? _speeds.last : 0);
-    double inactivityDur = _timeOfImpact != null 
-        ? DateTime.now().difference(_timeOfImpact!).inMilliseconds / 1000.0 
-        : 0;
+    double inactivityDur = 0;
+    if (_timeOfImpact != null) {
+      inactivityDur = DateTime.now().difference(_timeOfImpact!).inMilliseconds / 1000.0;
+    }
         
     return SensorSnapshot(
       impactForce: _peakImpact,

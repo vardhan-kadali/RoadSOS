@@ -22,8 +22,8 @@ class EmergencyBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
           colors: [
-            AppColors.red.withOpacity(.9),
-            AppColors.glowRed.withOpacity(.7),
+            AppColors.red.withValues(alpha: .9),
+            AppColors.glowRed.withValues(alpha: .7),
           ],
         ),
         boxShadow: const [
@@ -39,7 +39,7 @@ class EmergencyBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.15),
+              color: Colors.white.withValues(alpha: .15),
               shape: BoxShape.circle,
             ),
             child: Icon(

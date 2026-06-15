@@ -28,14 +28,13 @@ class _SOSScreenState extends State<SOSScreen> {
     Future.delayed(
       const Duration(milliseconds: 500),
       () {
-        if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => SosCountdownScreen(snapshot: snapshot),
-            ),
-          );
-        }
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => SosCountdownScreen(snapshot: snapshot),
+          ),
+        );
       },
     );
   }
@@ -183,9 +182,9 @@ class _CallButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.15),
+          color: color.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withOpacity(0.5), width: 1.2),
+          border: Border.all(color: color.withValues(alpha: 0.5), width: 1.2),
         ),
         child: Column(
           children: [

@@ -54,6 +54,7 @@ class _EmergencyCallSheetState extends State<EmergencyCallSheet> {
   }
 
   void _navigateToAssistant() {
+    if (!context.mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const SafetyAssistantScreen()),
     );
@@ -110,7 +111,7 @@ class _EmergencyCallSheetState extends State<EmergencyCallSheet> {
           ],
           const SizedBox(height: 24),
           ListTile(
-            tileColor: Colors.red.withOpacity(0.1),
+            tileColor: Colors.red.withValues(alpha: 0.1),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             leading: const Icon(Icons.local_phone, color: Colors.red),
             title: const Text("112 - National Emergency", style: TextStyle(color: Colors.white)),
@@ -122,7 +123,7 @@ class _EmergencyCallSheetState extends State<EmergencyCallSheet> {
           ),
           const SizedBox(height: 12),
           ListTile(
-            tileColor: Colors.orange.withOpacity(0.1),
+            tileColor: Colors.orange.withValues(alpha: 0.1),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             leading: const Icon(Icons.medical_services, color: Colors.orange),
             title: const Text("108 - Ambulance", style: TextStyle(color: Colors.white)),
@@ -134,7 +135,7 @@ class _EmergencyCallSheetState extends State<EmergencyCallSheet> {
           ),
           const SizedBox(height: 12),
           ListTile(
-            tileColor: Colors.blue.withOpacity(0.1),
+            tileColor: Colors.blue.withValues(alpha: 0.1),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             leading: const Icon(Icons.person, color: Colors.blue),
             title: const Text("Trusted Contact", style: TextStyle(color: Colors.white)),

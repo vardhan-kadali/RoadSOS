@@ -83,7 +83,7 @@ class RescueEscalationScreen
                     BorderRadius.circular(22),
 
                 color:
-                    AppColors.green.withOpacity(.15),
+                    AppColors.green.withValues(alpha: .15),
 
                 border: Border.all(
                   color: AppColors.green,
@@ -130,7 +130,7 @@ class RescueEscalationScreen
 
       leading: CircleAvatar(
         backgroundColor:
-            AppColors.red.withOpacity(.15),
+            AppColors.red.withValues(alpha: .15),
 
         child: Icon(
           icon,

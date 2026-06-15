@@ -43,7 +43,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen> {
         desiredAccuracy: LocationAccuracy.medium,
         timeLimit: const Duration(seconds: 5),
       );
-      if (mounted && pos != null) {
+      if (mounted) {
         setState(() {
           _lat = pos!.latitude;
           _lng = pos.longitude;
@@ -98,7 +98,7 @@ class _OfflineModeScreenState extends State<OfflineModeScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.07),
+                  color: Colors.white.withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.white24),
                 ),

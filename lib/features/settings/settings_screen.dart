@@ -156,7 +156,7 @@ class _SettingsScreenState
 
     return SwitchListTile(
       value: value,
-      activeColor: AppColors.red,
+      activeThumbColor: AppColors.red,
 
       onChanged: onChanged,
 

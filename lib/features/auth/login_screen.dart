@@ -142,12 +142,14 @@ class _LoginScreenState
                                 passwordController.text,
                           );
 
+                          if (!mounted) return;
+
                           setState(() {
                             isLoading = false;
                           });
 
                           if (success) {
-
+                            if (!context.mounted) return;
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
@@ -155,9 +157,8 @@ class _LoginScreenState
                                     const HomeDashboard(),
                               ),
                             );
-
                           } else {
-
+                            if (!context.mounted) return;
                             Helpers.showSnackBar(
                               context,
                               "Login Failed",

@@ -84,9 +84,11 @@ class SafetyAssistantService {
           }
         }
       },
-      listenFor: const Duration(seconds: 10),
-      cancelOnError: true,
-      partialResults: false,
+      listenOptions: stt.SpeechListenOptions(
+        listenFor: const Duration(seconds: 10),
+        cancelOnError: true,
+        partialResults: false,
+      ),
     );
   }
 

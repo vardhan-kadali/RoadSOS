@@ -87,9 +87,13 @@ Required JSON shape: { "score": 0-100, "severity": "MINOR"|"MODERATE"|"SEVERE"|"
     score = score > 100 ? 100 : score;
 
     String severity = "MINOR";
-    if (score >= 76) severity = "CRITICAL";
-    else if (score >= 51) severity = "SEVERE";
-    else if (score >= 26) severity = "MODERATE";
+    if (score >= 76) {
+      severity = "CRITICAL";
+    } else if (score >= 51) {
+      severity = "SEVERE";
+    } else if (score >= 26) {
+      severity = "MODERATE";
+    }
 
     return RiskResult(score: score, severity: severity, explanations: reasons);
   }

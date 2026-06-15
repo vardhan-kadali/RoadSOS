@@ -41,6 +41,7 @@ class _CrashVerificationOverlayState extends State<CrashVerificationOverlay> {
   }
 
   void _proceedToSos() {
+    if (!context.mounted) return;
     Navigator.of(context).pop(true); // Return true to detector widget
     
     // Push the SOS Countdown Screen

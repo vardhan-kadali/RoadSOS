@@ -37,7 +37,7 @@ class _SplashScreenState extends State<SplashScreen> {
             fit: BoxFit.cover,
           ),
           Container(
-            color: Colors.black.withOpacity(.6),
+            color: Colors.black.withValues(alpha: .6),
           ),
           Column(
             mainAxisAlignment: MainAxisAlignment.center,

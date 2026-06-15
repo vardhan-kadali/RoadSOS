@@ -104,6 +104,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
         setState(() {
           isLoading = false;
         });
+        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error getting location: $e')),
         );
@@ -204,7 +205,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
             );
             pois.add(poi);
           } catch (e) {
-            print('Error parsing POI: $e');
+            // Error parsing POI - continue to next
             continue;
           }
         }
@@ -225,7 +226,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
         }
       }
     } catch (e) {
-      print('Error fetching POIs: $e');
+      // Error fetching POIs
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error fetching services: $e')),
@@ -299,7 +300,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -346,7 +347,6 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
                           userAgentPackageName: 'com.example.frontend',
                           maxNativeZoom: 19,
                           maxZoom: 19,
-                          tileSize: 256,
                         ),
                         MarkerLayer(
                           markers: [
@@ -368,7 +368,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.blue.withOpacity(0.5),
+                                      color: Colors.blue.withValues(alpha: 0.5),
                                       blurRadius: 8,
                                       spreadRadius: 2,
                                     ),
@@ -409,7 +409,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
                                                     const EdgeInsets.all(8),
                                                 decoration: BoxDecoration(
                                                   color: getMarkerColor(poi.type)
-                                                      .withOpacity(0.1),
+                                                      .withValues(alpha: 0.1),
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                   border: Border.all(
@@ -593,7 +593,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
                                       boxShadow: [
                                         BoxShadow(
                                           color: getMarkerColor(poi.type)
-                                              .withOpacity(0.5),
+                                              .withValues(alpha: 0.5),
                                           blurRadius: 6,
                                           spreadRadius: 1,
                                         ),
@@ -607,7 +607,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
                                   ),
                                 ),
                               );
-                            }).toList(),
+                            }),
                           ],
                         ),
                       ],
@@ -623,7 +623,7 @@ class _NearbyServicesMapState extends State<NearbyServicesMap> {
                           borderRadius: BorderRadius.circular(8),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
+                              color: Colors.black.withValues(alpha: 0.1),
                               blurRadius: 4,
                             ),
                           ],

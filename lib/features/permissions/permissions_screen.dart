@@ -28,11 +28,14 @@ class _PermissionsScreenState
     PermissionStatus status =
         await Permission.location.request();
 
+    if (!mounted) return;
+
     setState(() {
       locationGranted = status.isGranted;
     });
 
     if (!status.isGranted) {
+      if (!context.mounted) return;
       Helpers.showSnackBar(
         context,
         "Location permission denied",
@@ -46,11 +49,14 @@ class _PermissionsScreenState
     PermissionStatus status =
         await Permission.microphone.request();
 
+    if (!mounted) return;
+
     setState(() {
       microphoneGranted = status.isGranted;
     });
 
     if (!status.isGranted) {
+      if (!context.mounted) return;
       Helpers.showSnackBar(
         context,
         "Microphone permission denied",
@@ -64,11 +70,14 @@ class _PermissionsScreenState
     PermissionStatus status =
         await Permission.notification.request();
 
+    if (!mounted) return;
+
     setState(() {
       notificationGranted = status.isGranted;
     });
 
     if (!status.isGranted) {
+      if (!context.mounted) return;
       Helpers.showSnackBar(
         context,
         "Notification permission denied",
@@ -175,8 +184,10 @@ class _PermissionsScreenState
                     await requestNotification();
                   }
 
-                  if (allPermissionsGranted) {
+                  if (!mounted) return;
 
+                  if (allPermissionsGranted) {
+                    if (!context.mounted) return;
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
@@ -228,8 +239,8 @@ class _PermissionsScreenState
               shape: BoxShape.circle,
 
               color: isGranted
-                  ? AppColors.green.withOpacity(.2)
-                  : AppColors.red.withOpacity(.2),
+                  ? AppColors.green.withValues(alpha: .2)
+                  : AppColors.red.withValues(alpha: .2),
             ),
 
             child: Icon(

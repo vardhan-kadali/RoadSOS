@@ -47,9 +47,10 @@ class _AccidentDetectorWidgetState extends State<AccidentDetectorWidget> {
       builder: (_) => CrashVerificationOverlay(snapshot: snapshot),
     );
 
+    if (!mounted) return;
     _isHandlingCrash = false;
     _currentState = AccidentState.none;
-    if (mounted) setState(() {});
+    setState(() {});
   }
 
   @override
@@ -67,7 +68,7 @@ class _AccidentDetectorWidgetState extends State<AccidentDetectorWidget> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.orangeAccent.withOpacity(0.9),
+                  color: Colors.orangeAccent.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
                 ),

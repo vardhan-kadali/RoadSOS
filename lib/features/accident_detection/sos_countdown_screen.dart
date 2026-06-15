@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../services/sensor_service.dart';
@@ -85,6 +86,7 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
   void _cancelSos() {
     _timer?.cancel();
     _saveIncident(isFalseAlarm: true);
+    if (!context.mounted) return;
     Navigator.of(context).pop();
   }
 
@@ -106,28 +108,26 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
     );
 
     // 3. Show Emergency Call Sheet with auto-call countdown
-    if (mounted) {
-      await showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        isDismissible: false,
-        enableDrag: false,
-        backgroundColor: Colors.transparent,
-        builder: (_) => const EmergencyCallSheet(),
-      );
-    }
+    if (!mounted) return;
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const EmergencyCallSheet(),
+    );
 
     // 4. After call sheet is dismissed → navigate to Safety Assistant
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => SafetyAssistantScreen(
-            riskResult: _riskResult,
-          ),
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SafetyAssistantScreen(
+          riskResult: _riskResult,
         ),
-      );
-    }
+      ),
+    );
   }
 
   Future<void> _saveIncident({required bool isFalseAlarm}) async {
@@ -145,7 +145,7 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
       'speed_change': widget.snapshot.speedDelta,
       'inactivity_duration': widget.snapshot.inactivitySeconds,
       'explanations': _riskResult != null
-          ? '[\"${_riskResult!.explanations.join('","')}\"]'
+          ? jsonEncode(_riskResult!.explanations)
           : '[]',
       'ai_source': 'auto',
       'synced': 0,

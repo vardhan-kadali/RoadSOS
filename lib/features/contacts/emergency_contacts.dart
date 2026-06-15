@@ -39,6 +39,7 @@ class _EmergencyContactsScreenState
 
     if (await FlutterContacts
         .requestPermission()) {
+      if (!mounted) return;
 
       final fetchedContacts =
           await FlutterContacts
@@ -46,12 +47,15 @@ class _EmergencyContactsScreenState
         withProperties: true,
       );
 
+      if (!mounted) return;
       setState(() {
         contacts = fetchedContacts;
         isLoading = false;
       });
 
     } else {
+
+      if (!mounted) return;
 
       Helpers.showSnackBar(
         context,
@@ -206,8 +210,8 @@ class _EmergencyContactsScreenState
                                     backgroundColor:
                                         AppColors
                                             .red
-                                            .withOpacity(
-                                                .2),
+                                            .withValues(
+                                                alpha: .2),
 
                                     child: const Icon(
                                       Icons.person,
@@ -305,8 +309,8 @@ class _EmergencyContactsScreenState
                                   backgroundColor:
                                       AppColors
                                           .red
-                                          .withOpacity(
-                                              .2),
+                                          .withValues(
+                                              alpha: .2),
 
                                   child: const Icon(
                                     Icons.person,
