@@ -32,6 +32,7 @@ RoadSOS tries to solve that. A mobile app paired with this backend can detect a 
 - jsonwebtoken for auth tokens on protected routes
 - dotenv for environment config
 - nodemon during development
+- Flutter for the Frontend App
 
 ---
 
@@ -45,7 +46,10 @@ RoadSOS/
 ├── models/          - schemas for User, Location, Emergency
 ├── controllers/     - logic for each route
 ├── routes/          - maps URLs to controllers
-└── middleware/      - JWT verification, error handling
+├── middleware/      - JWT verification, error handling
+├── lib/             - Flutter frontend source code
+├── android/         - Android build files
+└── ios/             - iOS build files
 ```
 
 ---
@@ -74,6 +78,12 @@ Start the server:
 ```bash
 npm run dev    # development with auto-restart
 npm start      # production
+```
+
+For the Flutter frontend:
+```bash
+flutter pub get
+flutter run
 ```
 
 ---
@@ -149,4 +159,3 @@ The AI crash detection part (using accelerometer and mic data) runs on the mobil
 The low-network fallback was something I specifically thought about because a lot of accident-prone highways in India have poor connectivity. If the GPS ping does not reach the server at the moment of the crash, the system still has a last known location to work with.
 
 ---
-
