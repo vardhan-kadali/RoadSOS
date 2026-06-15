@@ -27,6 +27,20 @@ class AppConstants {
   static const Duration animationDuration =
       Duration(milliseconds: 300);
 
+  // SENSOR THRESHOLDS
+  static const double impactThreshold = 30.0; // m/s^2
+  static const double rotationThreshold = 5.0; // rad/s
+  static const double speedDropThreshold = 40.0; // km/h drop
+  static const double inactivityThreshold = 1.0; // m/s^2 variance post-impact
+
+  // SOS TIMERS
+  static const int sosCountdownSeconds = 15;
+  static const int smsAutoAdvanceSeconds = 15;
+  static const int autoCallDelaySeconds = 15;
+
+  // AI
+  static const String gemmaModelUrl = "https://tfhub.dev/google/lite-rt/models/gemma-1b-it-cpu-int4/1?lite-format=tflite";
+
   // MAP DEFAULT LOCATION
   static const double defaultLat = 17.3850;
   static const double defaultLng = 78.4867;

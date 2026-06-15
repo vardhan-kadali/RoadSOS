@@ -4,16 +4,14 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/emergency_banner.dart';
 import '../../core/widgets/glowing_button.dart';
 
-import 'emergency_tracking.dart';
-import '../../services/emergency_service.dart';
-import '../../services/location_service.dart';
+import '../../services/sensor_service.dart';
+import '../accident_detection/sos_countdown_screen.dart';
 
 class SOSScreen extends StatefulWidget {
   const SOSScreen({super.key});
 
   @override
-  State<SOSScreen> createState() =>
-      _SOSScreenState();
+  State<SOSScreen> createState() => _SOSScreenState();
 }
 
 class _SOSScreenState extends State<SOSScreen> {
@@ -25,85 +23,54 @@ class _SOSScreenState extends State<SOSScreen> {
       sosActivated = true;
     });
 
-    // Try to send emergency to backend, include last known location when possible
-    () async {
-      try {
-        final pos = await LocationService.getCurrentLocation();
+    // Capture a snapshot of current sensors (or empty if not moving)
+    final snapshot = SensorService().getSnapshot();
 
-        await EmergencyService.triggerEmergency(
-          riskScore: 10,
-          lastKnownLocation: {
-            'latitude': pos.latitude,
-            'longitude': pos.longitude,
-          },
+    Future.delayed(
+      const Duration(milliseconds: 500),
+      () {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => SosCountdownScreen(snapshot: snapshot),
+          ),
         );
-      } catch (e) {
-        // ignore errors; still navigate to tracking screen
-      }
-
-      Future.delayed(
-        const Duration(seconds: 2),
-        () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const EmergencyTrackingScreen(),
-            ),
-          );
-        },
-      );
-    }();
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: AppColors.background,
-
       appBar: AppBar(
-        title: const Text(
-          "Emergency SOS",
-        ),
+        title: const Text("Emergency SOS"),
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(24),
-
         child: Column(
           children: [
-
             const SizedBox(height: 20),
-
             const EmergencyBanner(
               title: "Emergency Mode",
-              subtitle:
-                  "Instant AI rescue support activated",
+              subtitle: "Instant AI rescue support activated",
               icon: Icons.warning_amber_rounded,
             ),
-
             const Spacer(),
-
             GestureDetector(
               onTap: activateSOS,
-
               child: AnimatedContainer(
-                duration:
-                    const Duration(milliseconds: 400),
-
+                duration: const Duration(milliseconds: 400),
                 height: sosActivated ? 260 : 230,
                 width: sosActivated ? 260 : 230,
-
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-
                   gradient: LinearGradient(
                     colors: [
                       AppColors.red,
                       AppColors.glowRed,
                     ],
                   ),
-
                   boxShadow: const [
                     BoxShadow(
                       color: AppColors.red,
@@ -112,35 +79,22 @@ class _SOSScreenState extends State<SOSScreen> {
                     ),
                   ],
                 ),
-
                 child: Center(
                   child: Column(
-                    mainAxisAlignment:
-                        MainAxisAlignment.center,
-
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-
                       Icon(
-                        sosActivated
-                            ? Icons.check
-                            : Icons.sos,
-
+                        sosActivated ? Icons.check : Icons.sos,
                         color: Colors.white,
                         size: 70,
                       ),
-
                       const SizedBox(height: 14),
-
                       Text(
-                        sosActivated
-                            ? "ALERT SENT"
-                            : "TAP FOR SOS",
-
+                        sosActivated ? "ALERT SENT" : "TAP FOR SOS",
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 28,
-                          fontWeight:
-                              FontWeight.bold,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
@@ -148,14 +102,11 @@ class _SOSScreenState extends State<SOSScreen> {
                 ),
               ),
             ),
-
             const Spacer(),
-
             GlowingButton(
               text: "Send Emergency Alert",
               onTap: activateSOS,
             ),
-
             const SizedBox(height: 20),
           ],
         ),
