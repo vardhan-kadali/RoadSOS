@@ -35,7 +35,7 @@ class _PermissionsScreenState
     });
 
     if (!status.isGranted) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       Helpers.showSnackBar(
         context,
         "Location permission denied",
@@ -56,7 +56,7 @@ class _PermissionsScreenState
     });
 
     if (!status.isGranted) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       Helpers.showSnackBar(
         context,
         "Microphone permission denied",
@@ -77,7 +77,7 @@ class _PermissionsScreenState
     });
 
     if (!status.isGranted) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       Helpers.showSnackBar(
         context,
         "Notification permission denied",
