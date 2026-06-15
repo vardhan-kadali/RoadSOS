@@ -19,7 +19,7 @@ class AiRiskService {
     if (isOnline) {
       try {
         final prefs = await SharedPreferences.getInstance();
-        final token = prefs.getString('token') ?? '';
+        final token = prefs.getString('auth_token') ?? '';
 
         final response = await http.post(
           Uri.parse('${AppConstants.baseUrl}/api/ai/risk-score'),

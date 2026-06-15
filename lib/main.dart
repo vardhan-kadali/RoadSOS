@@ -4,6 +4,7 @@ import 'services/gemma_service.dart';
 import 'services/sensor_service.dart';
 import 'services/database_service.dart';
 import 'services/connectivity_service.dart';
+import 'services/sync_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

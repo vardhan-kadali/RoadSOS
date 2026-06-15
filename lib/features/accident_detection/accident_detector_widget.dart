@@ -38,24 +38,15 @@ class _AccidentDetectorWidgetState extends State<AccidentDetectorWidget> {
     // Stop sensor listening temporarily while in SOS flow
     SensorService().reset();
 
-    // 1. Show Smart Verification Overlay
-    bool confirmed = await showDialog(
+    // Show Smart Verification Overlay — the overlay itself handles
+    // pushing SosCountdownScreen if the crash is confirmed.
+    // Returns true if confirmed, false if dismissed as false alarm.
+    await showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => CrashVerificationOverlay(snapshot: snapshot),
-    ) ?? false;
+    );
 
-    if (confirmed && mounted) {
-      // 2. Proceed to SOS Countdown Screen
-      // Navigator.push is handled in the verification overlay if true, or we can handle it here
-      // For clean routing, let's say the overlay returns true if verified.
-      // We will push the SOS screen here in a later step.
-      debugPrint("Crash verified. Proceeding to SOS...");
-      // TODO: Navigator.push to SosCountdownScreen
-    } else {
-      debugPrint("Crash false alarm.");
-    }
-    
     _isHandlingCrash = false;
     _currentState = AccidentState.none;
     if (mounted) setState(() {});

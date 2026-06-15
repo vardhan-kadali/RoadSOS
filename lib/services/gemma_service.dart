@@ -1,4 +1,5 @@
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_gemma/core/message.dart';
 import 'package:flutter/foundation.dart';
 import '../core/utils/constants.dart';
 
@@ -8,7 +9,7 @@ class GemmaService {
   GemmaService._internal();
 
   bool _isInitialized = false;
-  InferenceModel? _session;
+  InferenceModelSession? _session;
 
   Future<void> init() async {
     if (_isInitialized) return;
@@ -26,7 +27,8 @@ class GemmaService {
       // flutter_gemma v0.16.5 API
       await FlutterGemma.installModel(modelType: ModelType.gemmaIt)
           .fromNetwork(AppConstants.gemmaModelUrl)
-          .install(onProgress: onProgress);
+          .withProgress(onProgress)
+          .install();
       debugPrint("Model installed successfully.");
     } catch (e) {
       debugPrint("Error installing Gemma model: $e");
@@ -34,10 +36,11 @@ class GemmaService {
   }
 
   /// Returns the persistent chat session, opening it if necessary.
-  Future<InferenceModel> _getSession() async {
+  Future<InferenceModelSession> _getSession() async {
     if (_session == null) {
       await init();
-      _session = await FlutterGemma.openSession();
+      final model = await FlutterGemma.getActiveModel(maxTokens: 1024);
+      _session = await model.createSession();
     }
     return _session!;
   }
@@ -47,16 +50,18 @@ class GemmaService {
   Future<String> generateResponse(String prompt) async {
     try {
       final session = await _getSession();
-      final response = await session.generateResponse(prompt);
-      return response ?? "";
+      await session.addQueryChunk(Message(text: prompt, isUser: true));
+      final response = await session.getResponse();
+      return response;
     } catch (e) {
       debugPrint("Error generating response from Gemma: $e");
       // Session may have become stale — reset and retry once
       _session = null;
       try {
         final session = await _getSession();
-        final response = await session.generateResponse(prompt);
-        return response ?? "";
+        await session.addQueryChunk(Message(text: prompt, isUser: true));
+        final response = await session.getResponse();
+        return response;
       } catch (retryErr) {
         debugPrint("Gemma retry also failed: $retryErr");
         return "";

@@ -150,8 +150,8 @@ class _OfflineModeScreenState extends State<OfflineModeScreen> {
               ),
               onPressed: () {
                 SmsService().sendEmergencySms(
-                  lat: AppConstants.defaultLat,
-                  lng: AppConstants.defaultLng,
+                  lat: _lat ?? AppConstants.defaultLat,
+                  lng: _lng ?? AppConstants.defaultLng,
                   riskScore: 100,
                   severity: 'CRITICAL',
                 );

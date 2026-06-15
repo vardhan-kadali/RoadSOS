@@ -1,6 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import 'dart:convert';
 
 class DatabaseService {
   static final DatabaseService _instance = DatabaseService._internal();
@@ -10,9 +10,11 @@ class DatabaseService {
   Database? _db;
 
   Future<void> init() async {
-    if (_db != null) return;
-    
-    String path = join(await getDatabasesPath(), 'roadsos.db');
+    // sqflite is not supported on Web — skip initialization.
+    // All database calls below are guarded by the same check.
+    if (kIsWeb || _db != null) return;
+
+    final String path = join(await getDatabasesPath(), 'roadsos.db');
     _db = await openDatabase(
       path,
       version: 1,
@@ -40,11 +42,13 @@ class DatabaseService {
   }
 
   Future<int> insertIncident(Map<String, dynamic> incident) async {
+    if (kIsWeb) return -1;
     await init();
     return await _db!.insert('incidents', incident);
   }
 
   Future<List<Map<String, dynamic>>> getPendingIncidents() async {
+    if (kIsWeb) return [];
     await init();
     return await _db!.query(
       'incidents',
@@ -54,11 +58,13 @@ class DatabaseService {
   }
 
   Future<List<Map<String, dynamic>>> getAllIncidents() async {
+    if (kIsWeb) return [];
     await init();
     return await _db!.query('incidents', orderBy: 'timestamp DESC');
   }
 
   Future<void> markSynced(int id) async {
+    if (kIsWeb) return;
     await init();
     await _db!.update(
       'incidents',
@@ -69,6 +75,7 @@ class DatabaseService {
   }
 
   Future<void> markFalseAlarm(int id) async {
+    if (kIsWeb) return;
     await init();
     await _db!.update(
       'incidents',
@@ -78,3 +85,4 @@ class DatabaseService {
     );
   }
 }
+

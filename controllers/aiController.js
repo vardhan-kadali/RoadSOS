@@ -1,6 +1,7 @@
-const { GoogleGenAI } = require('@google/genai');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
 // @desc    Calculate risk score using Gemini AI
 // @route   POST /api/ai/risk-score
@@ -25,13 +26,11 @@ Respond strictly in JSON format with no markdown wrappers or extra text.
 Required JSON shape: { "score": 0-100, "severity": "MINOR"|"MODERATE"|"SEVERE"|"CRITICAL", "explanations": ["reason1", "reason2"] }
     `;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: promptText,
-    });
+    const result = await model.generateContent(promptText);
+    const response = await result.response;
 
     // Strip markdown formatting if the model still returns it
-    let rawText = response.text;
+    let rawText = response.text();
     rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
     
     const parsedData = JSON.parse(rawText);
@@ -72,15 +71,13 @@ Provide a brief, spoken response (1-3 sentences) with clear, actionable first-ai
 Be reassuring and calm. Do not use complex formatting since this will be spoken aloud via Text-to-Speech.
     `;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: promptText,
-    });
+    const result = await model.generateContent(promptText);
+    const response = await result.response;
 
     res.status(200).json({
       success: true,
       data: {
-        text: response.text.trim()
+        text: response.text().trim()
       }
     });
   } catch (error) {

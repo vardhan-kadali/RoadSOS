@@ -12,7 +12,7 @@ class CallService {
   Timer? _autoCallTimer;
 
   Future<void> callEmergency(String number) async {
-    final Uri telUri = Uri.scheme('tel', path: number);
+    final Uri telUri = Uri(scheme: 'tel', path: number);
     if (await canLaunchUrl(telUri)) {
       await launchUrl(telUri);
     } else {

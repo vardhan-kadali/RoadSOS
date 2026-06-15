@@ -11,23 +11,26 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-      }),
-    );
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      if (data['success'] == true && data['token'] != null) {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('auth_token', data['token']);
-        return true;
-      }
-    }
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/login'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'password': password}),
+          )
+          .timeout(const Duration(seconds: 10));
 
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success'] == true && data['token'] != null) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('auth_token', data['token']);
+          return true;
+        }
+      }
+    } catch (_) {
+      // Backend unreachable or timeout — return false so UI shows error
+    }
     return false;
   }
 
@@ -37,31 +40,37 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/signup'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'name': name,
-        'email': email,
-        // backend requires a phone and at least one emergency contact; provide safe defaults
-        'phone': '0000000000',
-        'password': password,
-        'emergencyContacts': [
-          {'name': 'Primary', 'phone': '0000000000'}
-        ],
-      }),
-    );
-    if (response.statusCode == 201 || response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      if (data['success'] == true && data['token'] != null) {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('auth_token', data['token']);
-        return true;
-      }
-    }
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/signup'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'name': name,
+              'email': email,
+              'phone': '0000000000',
+              'password': password,
+              'emergencyContacts': [
+                {'name': 'Primary', 'phone': '0000000000'}
+              ],
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
 
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success'] == true && data['token'] != null) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('auth_token', data['token']);
+          return true;
+        }
+      }
+    } catch (_) {
+      // Backend unreachable or timeout — return false so UI shows error
+    }
     return false;
   }
+
 
   // LOGOUT
   Future<void> logout() async {}
