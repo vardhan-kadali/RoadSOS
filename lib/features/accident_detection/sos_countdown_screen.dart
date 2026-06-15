@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../services/sensor_service.dart';
 import '../../services/ai_risk_service.dart';
 import '../../services/risk_engine.dart';
 import '../../services/sms_service.dart';
 import '../../services/database_service.dart';
 import '../../core/utils/constants.dart';
+import '../safety_assistant/safety_assistant_screen.dart';
 import 'ai_explanation_card.dart';
 import 'emergency_call_sheet.dart';
 
@@ -23,24 +25,46 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
   Timer? _timer;
   RiskResult? _riskResult;
   bool _isProcessing = true;
+  Position? _currentPosition;
 
   @override
   void initState() {
     super.initState();
-    _fetchRiskScore();
+    _fetchRiskScoreAndLocation();
   }
 
-  Future<void> _fetchRiskScore() async {
+  Future<void> _fetchRiskScoreAndLocation() async {
     // Start countdown immediately so user isn't waiting
     _startTimer();
-    
-    // Fetch AI risk score concurrently
-    RiskResult result = await AiRiskService().evaluateRisk(widget.snapshot);
+
+    // Fetch live GPS position and AI risk score concurrently
+    final results = await Future.wait([
+      AiRiskService().evaluateRisk(widget.snapshot),
+      _getLivePosition(),
+    ]);
+
     if (mounted) {
       setState(() {
-        _riskResult = result;
+        _riskResult = results[0] as RiskResult;
+        _currentPosition = results[1] as Position?;
         _isProcessing = false;
       });
+    }
+  }
+
+  Future<Position?> _getLivePosition() async {
+    try {
+      return await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 10),
+      );
+    } catch (_) {
+      // Fall back to last known position if live fix times out
+      try {
+        return await Geolocator.getLastKnownPosition();
+      } catch (_) {
+        return null;
+      }
     }
   }
 
@@ -60,32 +84,30 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
 
   void _cancelSos() {
     _timer?.cancel();
-    
-    // Save as false alarm
     _saveIncident(isFalseAlarm: true);
-    
-    Navigator.of(context).pop(); // Dismiss back to dashboard
+    Navigator.of(context).pop();
   }
 
   Future<void> _executeSosFlow() async {
     _timer?.cancel();
-    
-    // 1. Save incident to SQLite
+
+    // 1. Save incident to SQLite with real GPS
     await _saveIncident(isFalseAlarm: false);
-    
-    // 2. Open native SMS app (this puts RoadSOS in background temporarily)
-    // We provide some dummy GPS coordinates here, in a real app use geolocator
+
+    // 2. Open native SMS app pre-filled with live GPS link
+    final double lat = _currentPosition?.latitude ?? AppConstants.defaultLat;
+    final double lng = _currentPosition?.longitude ?? AppConstants.defaultLng;
+
     await SmsService().sendEmergencySms(
-      lat: AppConstants.defaultLat, 
-      lng: AppConstants.defaultLng, 
-      riskScore: _riskResult?.score ?? 100, 
+      lat: lat,
+      lng: lng,
+      riskScore: _riskResult?.score ?? 100,
       severity: _riskResult?.severity ?? 'CRITICAL',
     );
 
-    // 3. Show Emergency Call Sheet with auto-call timer
-    // We use Future.delayed to ensure the sheet opens even if SMS intent takes time
+    // 3. Show Emergency Call Sheet with auto-call countdown
     if (mounted) {
-      showModalBottomSheet(
+      await showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         isDismissible: false,
@@ -94,21 +116,38 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
         builder: (_) => const EmergencyCallSheet(),
       );
     }
+
+    // 4. After call sheet is dismissed → navigate to Safety Assistant
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SafetyAssistantScreen(
+            riskResult: _riskResult,
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _saveIncident({required bool isFalseAlarm}) async {
+    final double lat = _currentPosition?.latitude ?? AppConstants.defaultLat;
+    final double lng = _currentPosition?.longitude ?? AppConstants.defaultLng;
+
     await DatabaseService().insertIncident({
       'timestamp': DateTime.now().toIso8601String(),
-      'latitude': AppConstants.defaultLat,
-      'longitude': AppConstants.defaultLng,
+      'latitude': lat,
+      'longitude': lng,
       'risk_score': _riskResult?.score ?? 0,
       'severity': _riskResult?.severity ?? 'UNKNOWN',
       'impact_force': widget.snapshot.impactForce,
       'rotation_force': widget.snapshot.rotationForce,
       'speed_change': widget.snapshot.speedDelta,
       'inactivity_duration': widget.snapshot.inactivitySeconds,
-      'explanations': _riskResult != null ? '["${_riskResult!.explanations.join('","')}"]' : '[]',
-      'ai_source': 'auto', // simplify for now
+      'explanations': _riskResult != null
+          ? '[\"${_riskResult!.explanations.join('","')}\"]'
+          : '[]',
+      'ai_source': 'auto',
       'synced': 0,
       'false_alarm': isFalseAlarm ? 1 : 0,
     });
@@ -134,7 +173,11 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
               const SizedBox(height: 24),
               const Text(
                 "ACCIDENT DETECTED",
-                style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold, letterSpacing: 2),
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2),
               ),
               const SizedBox(height: 8),
               const Text(
@@ -157,12 +200,36 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
                   ),
                   Text(
                     "$_timeLeft",
-                    style: const TextStyle(color: Colors.white, fontSize: 64, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 64,
+                        fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
-              const SizedBox(height: 48),
-              
+              const SizedBox(height: 16),
+
+              // GPS status indicator
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    _currentPosition != null ? Icons.location_on : Icons.location_searching,
+                    color: _currentPosition != null ? Colors.greenAccent : Colors.white38,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    _currentPosition != null
+                        ? "GPS: ${_currentPosition!.latitude.toStringAsFixed(4)}, ${_currentPosition!.longitude.toStringAsFixed(4)}"
+                        : "Locating…",
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 32),
+
               if (_isProcessing)
                 const CircularProgressIndicator(color: Colors.white24)
               else if (_riskResult != null)
@@ -171,16 +238,23 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
                   severity: _riskResult!.severity,
                   explanations: _riskResult!.explanations,
                 ),
-                
+
               const Spacer(),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.grey[800],
                   minimumSize: const Size(double.infinity, 60),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30)),
                 ),
                 onPressed: _cancelSos,
-                child: const Text("I'M OK - CANCEL SOS", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  "I'M OK – CANCEL SOS",
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),

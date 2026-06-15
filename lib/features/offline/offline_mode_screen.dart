@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../services/sms_service.dart';
 import '../../services/call_service.dart';
@@ -14,11 +16,14 @@ class OfflineModeScreen extends StatefulWidget {
 
 class _OfflineModeScreenState extends State<OfflineModeScreen> {
   int _pendingCount = 0;
+  double? _lat;
+  double? _lng;
 
   @override
   void initState() {
     super.initState();
     _loadPendingCount();
+    _loadGpsLocation();
   }
 
   Future<void> _loadPendingCount() async {
@@ -27,6 +32,34 @@ class _OfflineModeScreenState extends State<OfflineModeScreen> {
       setState(() {
         _pendingCount = pending.length;
       });
+    }
+  }
+
+  Future<void> _loadGpsLocation() async {
+    try {
+      Position? pos = await Geolocator.getLastKnownPosition();
+      // Try a quick current-position fix (5s timeout)
+      pos ??= await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.medium,
+        timeLimit: const Duration(seconds: 5),
+      );
+      if (mounted && pos != null) {
+        setState(() {
+          _lat = pos!.latitude;
+          _lng = pos.longitude;
+        });
+      }
+    } catch (_) {
+      // GPS unavailable offline — keep null
+    }
+  }
+
+  Future<void> _openMapLink() async {
+    final lat = _lat ?? AppConstants.defaultLat;
+    final lng = _lng ?? AppConstants.defaultLng;
+    final uri = Uri.parse('https://maps.google.com/?q=$lat,$lng');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   }
 
@@ -52,11 +85,61 @@ class _OfflineModeScreenState extends State<OfflineModeScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              "You have $_pendingCount incident(s) waiting to sync. You can still use SMS and phone calls to reach help.",
+              "You have $_pendingCount incident(s) waiting to sync. "
+              "You can still use SMS and phone calls to reach help.",
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white70, fontSize: 16),
             ),
-            const SizedBox(height: 48),
+            const SizedBox(height: 16),
+
+            // GPS location card
+            GestureDetector(
+              onTap: _openMapLink,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.07),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _lat != null ? Icons.location_on : Icons.location_searching,
+                      color: _lat != null ? Colors.greenAccent : Colors.white38,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _lat != null
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "Last Known Location (tap to open map)",
+                                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                                ),
+                                Text(
+                                  "${_lat!.toStringAsFixed(5)}, ${_lng!.toStringAsFixed(5)}",
+                                  style: const TextStyle(
+                                    color: Colors.greenAccent,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: Colors.greenAccent,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : const Text(
+                              "Locating… (GPS may be unavailable offline)",
+                              style: TextStyle(color: Colors.white54, fontSize: 13),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
             ElevatedButton.icon(
               icon: const Icon(Icons.message, color: Colors.white),
               label: const Text("Send Emergency SMS", style: TextStyle(color: Colors.white, fontSize: 18)),

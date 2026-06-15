@@ -1,6 +1,6 @@
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter/foundation.dart';
-import '../utils/constants.dart';
+import '../core/utils/constants.dart';
 
 class GemmaService {
   static final GemmaService _instance = GemmaService._internal();
@@ -8,6 +8,7 @@ class GemmaService {
   GemmaService._internal();
 
   bool _isInitialized = false;
+  InferenceModel? _session;
 
   Future<void> init() async {
     if (_isInitialized) return;
@@ -32,15 +33,42 @@ class GemmaService {
     }
   }
 
+  /// Returns the persistent chat session, opening it if necessary.
+  Future<InferenceModel> _getSession() async {
+    if (_session == null) {
+      await init();
+      _session = await FlutterGemma.openSession();
+    }
+    return _session!;
+  }
+
+  /// Generates a response for [prompt] using the persistent on-device session.
+  /// Both RiskEngine and SafetyAssistantService call this — one model load, shared session.
   Future<String> generateResponse(String prompt) async {
     try {
-      final session = await FlutterGemma.openSession();
+      final session = await _getSession();
       final response = await session.generateResponse(prompt);
-      session.close();
       return response ?? "";
     } catch (e) {
       debugPrint("Error generating response from Gemma: $e");
-      return "";
+      // Session may have become stale — reset and retry once
+      _session = null;
+      try {
+        final session = await _getSession();
+        final response = await session.generateResponse(prompt);
+        return response ?? "";
+      } catch (retryErr) {
+        debugPrint("Gemma retry also failed: $retryErr");
+        return "";
+      }
     }
+  }
+
+  /// Closes the persistent session and releases model resources.
+  void dispose() {
+    _session?.close();
+    _session = null;
+    _isInitialized = false;
+    debugPrint("GemmaService disposed.");
   }
 }

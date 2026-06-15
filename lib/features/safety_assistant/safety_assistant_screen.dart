@@ -3,9 +3,13 @@ import 'package:avatar_glow/avatar_glow.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../services/safety_assistant_service.dart';
+import '../../services/risk_engine.dart';
 
 class SafetyAssistantScreen extends StatefulWidget {
-  const SafetyAssistantScreen({super.key});
+  /// Optional: pass the AI risk result from the SOS flow for richer context.
+  final RiskResult? riskResult;
+
+  const SafetyAssistantScreen({super.key, this.riskResult});
 
   @override
   State<SafetyAssistantScreen> createState() => _SafetyAssistantScreenState();
@@ -33,9 +37,16 @@ class _SafetyAssistantScreenState extends State<SafetyAssistantScreen> {
       if (mounted) setState(() => _messages.add(msg));
     });
 
-    // Start with initial guidance
-    _service.speakAndListen("I have detected an accident and help is on the way. Are you injured? Say yes or no.");
-    _service.startReassuranceLoop("CRITICAL", 100); // Context should ideally be passed in
+    // Use real severity/score from the accident detection if available
+    final severity = widget.riskResult?.severity ?? 'CRITICAL';
+    final score = widget.riskResult?.score ?? 100;
+
+    // Start with initial spoken guidance
+    _service.speakAndListen(
+      "I have detected an accident and help is on the way. "
+      "Risk level: $severity. Are you injured? Say yes or no.",
+    );
+    _service.startReassuranceLoop(severity, score);
   }
 
   @override
@@ -45,7 +56,9 @@ class _SafetyAssistantScreenState extends State<SafetyAssistantScreen> {
   }
 
   void _handleQuickAction(String text) {
-    _service.processUserMessage(text, severity: "CRITICAL", riskScore: 100);
+    final severity = widget.riskResult?.severity ?? 'CRITICAL';
+    final score = widget.riskResult?.score ?? 100;
+    _service.processUserMessage(text, severity: severity, riskScore: score);
   }
 
   @override
