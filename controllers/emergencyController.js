@@ -6,7 +6,16 @@ const Location = require('../models/Location');
 // @access  Private
 const triggerEmergency = async (req, res, next) => {
   try {
-    const { riskScore, lastKnownLocation, timestamp } = req.body;
+    const { 
+      riskScore, 
+      lastKnownLocation, 
+      timestamp,
+      severity,
+      sensorData,
+      explanations,
+      aiSource,
+      syncedFromOffline
+    } = req.body;
 
     if (riskScore === undefined) {
       res.status(400);
@@ -41,6 +50,11 @@ const triggerEmergency = async (req, res, next) => {
       riskScore,
       lastKnownLocation: finalLocation,
       emergencyStatus: 'PENDING',
+      severity,
+      sensorData,
+      explanations,
+      aiSource,
+      syncedFromOffline,
       timestamp: timestamp ? new Date(timestamp) : undefined,
     });
 

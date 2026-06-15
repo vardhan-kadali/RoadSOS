@@ -9,6 +9,8 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const locationRoutes = require('./routes/locationRoutes');
 const emergencyRoutes = require('./routes/emergencyRoutes');
+const aiRoutes = require('./routes/aiRoutes');
+const historyRoutes = require('./routes/historyRoutes');
 
 // Load environment variables from .env file
 dotenv.config();
@@ -39,12 +41,16 @@ app.use('/', authRoutes);             // Matches POST /signup and POST /login
 app.use('/user', userRoutes);         // Matches GET /user/profile
 app.use('/location', locationRoutes); // Matches POST /location/update
 app.use('/emergency', emergencyRoutes); // Matches POST /emergency (mapped from root route in file)
+app.use('/ai', aiRoutes);
+app.use('/history', historyRoutes);
 
 // Optional: Duplicate mounts prefixed with '/api' for broad frontend compatibility
 app.use('/api', authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/location', locationRoutes);
 app.use('/api/emergency', emergencyRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/history', historyRoutes);
 
 // Error fallback middleware (404 and global exceptions)
 app.use(notFound);

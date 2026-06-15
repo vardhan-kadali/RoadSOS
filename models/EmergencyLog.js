@@ -29,6 +29,27 @@ const emergencyLogSchema = new mongoose.Schema({
     default: 'PENDING',
     trim: true,
   },
+  severity: {
+    type: String,
+    enum: ['MINOR', 'MODERATE', 'SEVERE', 'CRITICAL'],
+  },
+  sensorData: {
+    impactForce: Number,
+    rotationForce: Number,
+    speedChange: Number,
+    inactivityDuration: Number
+  },
+  explanations: {
+    type: [String],
+  },
+  aiSource: {
+    type: String,
+    enum: ['gemini', 'on_device'],
+  },
+  syncedFromOffline: {
+    type: Boolean,
+    default: false
+  },
   timestamp: {
     type: Date,
     default: Date.now,
